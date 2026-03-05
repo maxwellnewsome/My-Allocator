@@ -24,18 +24,27 @@ figure, drawingArea = plt.subplots()
 
 def draw(step_index):
     drawingArea.clear()
-    
+    largestFree = 0
+    totalFree = 0
     heap = steps[step_index]
     for offset, size, alloc in heap:
         color = "red" if alloc else "green"
         drawingArea.barh(0, size, left=offset, height=1, color=color)
 
-
-    
-    drawingArea.set_title(f"Heap State {step_index}")
+        if not alloc:
+            totalFree += size
+            if size > largestFree:
+                largestFree = size
+    if totalFree != 0:
+        fragScore = 1 - largestFree/totalFree
+    else: fragScore = 0
+    drawingArea.set_title(f"Heap State {step_index} | Fragmentation Score: {fragScore:.2f}")
     drawingArea.set_xlabel("Heap Memory")
+
+    if step_index == len(steps) - 1:
+        animation.event_source.stop()
     
-animation = FuncAnimation(figure, draw, frames = len(steps), interval = 800)
+animation = FuncAnimation(figure, draw, frames = len(steps), interval = 300)
 plt.show()       
             
 
